@@ -1,0 +1,918 @@
+/*
+  Calcolatore RAL -> netto — fogli di stile.
+  Vanilla CSS, nessuna dipendenza esterna. Token in cima, componenti sotto.
+*/
+
+:root {
+  --bg-page: #F6F8F5;
+  --surface: #FFFFFF;
+  --border: #E8EAE7;
+  --text-primary: #15171A;
+  --text-secondary: #6E7370;
+  --accent-green: #12A150;
+  --accent-green-bg: #E4F5EA;
+  --accent-red: #E0484D;
+  --accent-blue: #2B6BF3;
+  /* Il rosso significa "trattenuta" in questa pagina: lo spritz ha un colore
+     suo, così non si legge come un valore negativo. */
+  --spritz: #E8743B;
+
+  /* Barra di composizione. I contributi hanno un neutro e non un rosso perché
+     non sono un'imposta ma previdenza: ammucchiarli con IRPEF e addizionali
+     sarebbe comodo e sbagliato. */
+  --comp-contributi: #9AA3A0;
+  --comp-irpef: #E0484D;
+  --comp-addizionali: #F2A8AA;
+  --comp-netto: #12A150;
+
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-chip: 8px;
+
+  /* Altezza unica per campo, tendina e segmented. In colonna le differenze di
+     un paio di pixel non si vedevano; affiancati sì. 54px lascia 44px netti al
+     singolo segmento, che è la misura minima comoda da toccare. */
+  --altezza-controllo: 54px;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* `hidden` è l'attributo con cui il JS nasconde i blocchi, ma il suo
+   `display: none` viene dal foglio di stile del browser: basta una qualunque
+   regola `display` su quell'elemento per batterlo e farlo ricomparire.
+   È uno dei pochi casi in cui !important è la soluzione giusta e non una
+   pezza — altrimenti ogni componente deve ricordarsi di gestire `[hidden]`. */
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pagina {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Intestazione                                                            */
+/* ---------------------------------------------------------------------- */
+
+.intestazione {
+  padding: 8px 4px 28px;
+}
+
+.intestazione h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sottotitolo {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  max-width: 52ch;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card generica                                                           */
+/* ---------------------------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px 24px;
+}
+
+@media (min-width: 640px) {
+  .card { padding: 32px; }
+  .intestazione { padding-bottom: 32px; }
+  .intestazione h1 { font-size: 36px; }
+  .sottotitolo { font-size: 16px; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card input                                                              */
+/* ---------------------------------------------------------------------- */
+
+.card-input {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo label,
+.label-gruppo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.unita {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.input-euro {
+  display: flex;
+  align-items: center;
+  height: var(--altezza-controllo);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: 0 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-euro:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(43, 107, 243, 0.15);
+}
+
+.input-euro .prefisso {
+  color: var(--text-secondary);
+  font-size: 16px;
+  padding-right: 6px;
+}
+
+.input-euro input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 16px; /* >=16px: evita lo zoom automatico su iOS */
+  padding: 0;
+  color: var(--text-primary);
+  min-width: 0;
+}
+
+.campo.ha-errore .input-euro {
+  border-color: var(--accent-red);
+}
+
+.errore {
+  margin: 0;
+  color: var(--accent-red);
+  font-size: 13px;
+}
+
+/* Da desktop i tre controlli stanno in riga: impilati occupavano l'intera
+   larghezza della card per contenere un numero e due tendine, e allontanavano
+   il pulsante dal primo campo di tutta l'altezza della colonna.
+   `align-items: start` li tiene allineati in alto anche se i testi di servizio
+   sotto ciascuno hanno lunghezze diverse. */
+@media (min-width: 900px) {
+  .card-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px 28px;
+  }
+
+  .azione {
+    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 4px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .azione .testo-servizio {
+    margin: 0;
+    text-align: left;
+  }
+
+  /* In colonna `align-self: flex-end` spingeva il pulsante a destra; in riga
+     agirebbe sull'asse verticale. Qui va riportato al centro. */
+  .azione .cta {
+    align-self: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Il bicchiere
+   Sta ACCANTO ai numeri, non fra i numeri e la barra di espansione: là in
+   mezzo interrompeva il percorso più importante della pagina. Il livello del
+   liquido è la quota di RAL che resta in tasca, il vuoto sopra è il prelievo.
+   -------------------------------------------------------------------------- */
+
+/* Niente gap: la distanza dal divisorio la danno già il padding della griglia
+   KPI a sinistra e quello del pannello a destra. Sommare anche un gap
+   allontanerebbe il bicchiere di quasi cento pixel dai numeri. */
+.sintesi-corpo {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding-right: 32px;
+}
+
+.sintesi-corpo .kpi-row {
+  /* base 0: i KPI prendono lo spazio che avanza, non quello che vorrebbero. */
+  flex: 1 1 0;
+  min-width: 0;
+  /* Stessa altezza del pannello a fianco, con la barra di composizione
+     spinta in fondo: è ciò che chiude il vuoto sotto i numeri. */
+  align-self: stretch;
+  align-content: space-between;
+}
+
+/* --------------------------------------------------------------------------
+   Barra di composizione — dove finisce la RAL, in proporzione
+   -------------------------------------------------------------------------- */
+
+.composizione {
+  grid-column: 1 / -1;
+  margin-top: 28px;
+}
+
+.barra-composizione {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.barra-composizione .parte {
+  display: block;
+  height: 100%;
+}
+
+.parte-contributi { background: var(--comp-contributi); }
+.parte-irpef { background: var(--comp-irpef); }
+.parte-addizionali { background: var(--comp-addizionali); }
+.parte-netto { background: var(--comp-netto); }
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.legenda .punto {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.punto-contributi { background: var(--comp-contributi); }
+.punto-irpef { background: var(--comp-irpef); }
+.punto-addizionali { background: var(--comp-addizionali); }
+.punto-netto { background: var(--comp-netto); }
+
+.legenda .importo {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Larghezza fissa e non negoziabile: il pannello commenta i numeri, non
+   gareggia con loro, e una misura certa evita che il testo lo faccia crescere
+   fino a sfondare la card. */
+.bicchiere {
+  flex: 0 0 168px;
+  align-self: stretch;
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.bicchiere[hidden] {
+  display: none;
+}
+
+.bicchiere-titolo {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.bicchiere-disegno {
+  margin: 0;
+  color: var(--spritz);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.05;
+  white-space: pre;
+  user-select: none;
+}
+
+/* Stessa gerarchia dei KPI: numero grande, etichetta piccola sotto. */
+.bicchiere-quota {
+  display: block;
+  margin: 12px 0 2px;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bicchiere-etichetta {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.bicchiere-frase {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+@media (max-width: 900px) {
+  .sintesi-corpo {
+    flex-direction: column;
+    gap: 0;
+    padding-right: 0;
+  }
+
+  .bicchiere {
+    flex: 0 0 auto;
+    align-self: stretch;
+    padding: 24px 24px 28px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fonte normativa per voce
+   Il popover è ancorato alla cella (position: relative) invece che calcolato
+   in JS: niente misure di viewport, niente riposizionamento allo scroll.
+   -------------------------------------------------------------------------- */
+
+.cella-voce {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-fonte {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-fonte:hover,
+.btn-fonte[aria-expanded='true'] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: #fff;
+}
+
+.btn-fonte:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.popover-fonte {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 48px));
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(20, 24, 20, 0.14);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.popover-fonte[hidden] {
+  display: none;
+}
+
+.popover-fonte p {
+  margin: 0 0 10px;
+}
+
+.popover-fonte p:last-child {
+  margin-bottom: 0;
+}
+
+.popover-titolo {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Sulle ultime righe della tabella il popover aprirebbe fuori dalla card:
+   lo si ribalta sopra il pulsante. */
+.riga-totale .popover-fonte,
+.riga-integrazione .popover-fonte {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* Eco dell'interpretazione della RAL: insegna la convenzione mostrando il
+   risultato, invece di enunciare una regola. Tono di servizio, non di allarme. */
+.eco-ral {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.eco-ral[hidden] {
+  display: none;
+}
+
+.testo-servizio {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* select comune */
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface)
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="%236E7370" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    no-repeat right 14px center;
+  background-size: 18px;
+  font-family: var(--font);
+  font-size: 16px;
+  color: var(--text-primary);
+  padding: 0 40px 0 14px;
+  width: 100%;
+  height: var(--altezza-controllo);
+}
+
+select:focus-visible {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(43, 107, 243, 0.15);
+}
+
+/* segmented control mensilita */
+
+.segmented {
+  display: flex;
+  gap: 8px;
+  height: var(--altezza-controllo);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 4px;
+}
+
+.segmento {
+  flex: 1;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-control) - 4px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.segmento[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.segmento:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* CTA — unico elemento nero della pagina */
+
+.azione {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.cta {
+  align-self: flex-end;
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-control);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 28px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.cta:hover { opacity: 0.92; }
+
+.cta:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.azione .testo-servizio { text-align: right; }
+
+/* ---------------------------------------------------------------------- */
+/* Card sintesi — KPI                                                      */
+/* ---------------------------------------------------------------------- */
+
+.card-sintesi {
+  padding: 0;
+  overflow: hidden;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 28px 24px;
+}
+
+@media (min-width: 640px) {
+  .kpi-row {
+    /* minmax(0, …) e non 1fr: le tracce `fr` hanno un minimo implicito pari al
+       proprio contenuto, quindi si rifiutano di restringersi e spingono fuori
+       il pannello affiancato. Con minmax(0, …) la griglia cede quando serve. */
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    padding: 32px;
+  }
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.kpi-etichetta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-valore {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.kpi-principale .kpi-valore {
+  font-size: 42px;
+}
+
+.kpi-nota {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.chip-integrazioni {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 4px;
+  background: var(--accent-green-bg);
+  color: var(--accent-green);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-chip);
+  padding: 5px 10px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Affordance di espansione — barra a piena larghezza                      */
+/* ---------------------------------------------------------------------- */
+
+.toggle-dettaglio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 24px;
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .toggle-dettaglio { padding: 0 32px; }
+}
+
+.toggle-dettaglio:hover {
+  background: #EFF2EC;
+}
+
+.toggle-dettaglio:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
+.toggle-testo { flex: 0 0 auto; }
+
+.badge-conteggio {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-chip);
+  padding: 4px 9px;
+}
+
+.chevron {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  color: var(--text-primary);
+  transition: transform 0.2s ease;
+  flex: 0 0 auto;
+}
+
+.toggle-dettaglio[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes richiamo-chevron {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(4px); }
+  55% { transform: translateY(-3px); }
+  75% { transform: translateY(2px); }
+}
+
+.chevron.richiamo {
+  animation: richiamo-chevron 0.7s ease-in-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron.richiamo { animation: none; }
+  .chevron { transition: none; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card dettaglio — la cascata                                             */
+/* ---------------------------------------------------------------------- */
+
+.card-dettaglio {
+  padding: 8px 0;
+}
+
+.tabella-scroll {
+  overflow-x: auto;
+}
+
+.tabella-dettaglio {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tabella-dettaglio thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 24px;
+}
+
+.tabella-dettaglio thead th:last-child { text-align: right; }
+
+@media (min-width: 640px) {
+  .tabella-dettaglio thead th { padding: 10px 32px; }
+}
+
+.tabella-dettaglio tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.tabella-dettaglio td {
+  padding: 16px 24px;
+  vertical-align: middle;
+}
+
+@media (min-width: 640px) {
+  .tabella-dettaglio td { padding: 18px 32px; }
+}
+
+.tabella-dettaglio td:first-child {
+  color: var(--text-primary);
+}
+
+.tabella-dettaglio td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* rientro delle detrazioni sotto l'IRPEF lorda: abbattono l'imposta */
+.riga-detrazione td:first-child {
+  padding-left: 40px;
+  color: var(--text-secondary);
+  position: relative;
+}
+
+.riga-detrazione td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: var(--border);
+}
+
+@media (min-width: 640px) {
+  .riga-detrazione td:first-child { padding-left: 48px; }
+  .riga-detrazione td:first-child::before { left: 32px; }
+}
+
+.riga-trattenuta td:last-child { color: var(--accent-red); }
+.riga-detrazione td:last-child { color: var(--text-secondary); }
+.riga-integrazione td:last-child { color: var(--accent-green); }
+
+.riga-subtotale {
+  background: var(--bg-page);
+}
+.riga-subtotale td:first-child { font-weight: 600; }
+
+.riga-totale {
+  border-top: 2px solid var(--text-primary);
+}
+.riga-totale td {
+  font-size: 20px;
+  font-weight: 700;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.valore-zero {
+  color: var(--text-secondary) !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Avvertenze                                                              */
+/* ---------------------------------------------------------------------- */
+
+.avvertenze {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
+}
+
+.avvertenze h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.avvertenze ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avvertenze li {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Piede pagina                                                            */
+/* ---------------------------------------------------------------------- */
+
+.piede {
+  padding: 28px 4px 0;
+}
+
+.piede p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  max-width: 60ch;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Mobile — sotto ~640px                                                   */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 639px) {
+  .cta {
+    width: 100%;
+    align-self: stretch;
+  }
+  .azione { align-items: stretch; }
+  .azione .testo-servizio { text-align: left; }
+
+  .kpi-principale .kpi-valore { font-size: 36px; }
+
+  .tabella-dettaglio td,
+  .tabella-dettaglio thead th {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .riga-detrazione td:first-child { padding-left: 32px; }
+  .riga-detrazione td:first-child::before { left: 16px; }
+}

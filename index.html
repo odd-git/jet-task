@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatore RAL → netto 2026</title>
+<meta name="description" content="Calcola lo stipendio netto annuale e mensile a partire dalla RAL, con il dettaglio di contributi, IRPEF, addizionali e cuneo fiscale.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<div class="pagina">
+
+  <header class="intestazione">
+    <h1>Da RAL a netto</h1>
+    <p class="sottotitolo">Stima lo stipendio netto annuale e mensile a partire dalla retribuzione annua lorda. Anno d'imposta 2026.</p>
+  </header>
+
+  <main>
+    <section class="card card-input" aria-label="Dati di calcolo">
+      <div class="campo">
+        <label for="input-ral">RAL <span class="unita">annua lorda</span></label>
+        <div class="input-euro">
+          <span class="prefisso" aria-hidden="true">€</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            id="input-ral"
+            placeholder="30.000"
+            autocomplete="off"
+            aria-describedby="eco-ral errore-ral">
+        </div>
+        <p class="eco-ral" id="eco-ral" aria-live="polite" hidden></p>
+        <p class="errore" id="errore-ral" role="alert" hidden></p>
+      </div>
+
+      <div class="campo">
+        <label for="input-comune">Comune</label>
+        <select id="input-comune"></select>
+        <p class="testo-servizio">La regione è determinata dal comune.</p>
+      </div>
+
+      <div class="campo">
+        <span class="label-gruppo" id="label-mensilita">Mensilità</span>
+        <div class="segmented" id="segmented-mensilita">
+          <button type="button" class="segmento" data-mensilita="12" aria-pressed="false">12</button>
+          <button type="button" class="segmento" data-mensilita="13" aria-pressed="true">13</button>
+          <button type="button" class="segmento" data-mensilita="14" aria-pressed="false">14</button>
+        </div>
+      </div>
+
+      <div class="azione">
+        <button type="button" id="btn-calcola" class="cta">Calcola</button>
+        <p class="testo-servizio">Il risultato compare qui sotto: netto annuo, netto mensile e dettaglio di ogni trattenuta.</p>
+      </div>
+    </section>
+
+    <section class="card card-sintesi" id="card-sintesi" hidden>
+      <div class="sintesi-corpo">
+      <div class="kpi-row">
+        <div class="kpi kpi-principale">
+          <span class="kpi-etichetta">Netto annuo</span>
+          <span class="kpi-valore" id="kpi-netto-annuo">—</span>
+          <span class="chip-integrazioni" id="chip-integrazioni" hidden></span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-etichetta">Netto mensile</span>
+          <span class="kpi-valore" id="kpi-netto-mensile">—</span>
+          <span class="kpi-nota" id="kpi-mensilita-nota"></span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-etichetta">Prelievo totale</span>
+          <span class="kpi-valore" id="kpi-prelievo">—</span>
+          <span class="kpi-nota" id="kpi-aliquota"></span>
+        </div>
+
+        <div class="composizione" id="composizione" hidden>
+          <div class="barra-composizione" id="barra-composizione" aria-hidden="true"></div>
+          <ul class="legenda" id="legenda-composizione"></ul>
+        </div>
+      </div>
+
+        <aside class="bicchiere" id="barometro" hidden>
+          <p class="bicchiere-titolo">Il tuo spritz</p>
+          <pre class="bicchiere-disegno" id="bicchiere-disegno" aria-hidden="true"></pre>
+          <p class="bicchiere-quota" id="bicchiere-quota"></p>
+          <p class="bicchiere-etichetta">della RAL ti resta in tasca</p>
+          <p class="bicchiere-frase" id="bicchiere-frase"></p>
+        </aside>
+      </div>
+
+      <button
+        type="button"
+        class="toggle-dettaglio"
+        id="toggle-dettaglio"
+        aria-expanded="false"
+        aria-controls="card-dettaglio">
+        <span class="toggle-testo" id="toggle-testo">Vedi tutte le voci trattenute</span>
+        <span class="badge-conteggio" id="badge-conteggio"></span>
+        <svg class="chevron" id="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </section>
+
+    <section class="card card-dettaglio" id="card-dettaglio" hidden>
+      <div class="tabella-scroll">
+        <table class="tabella-dettaglio">
+          <caption class="sr-only">Dettaglio delle voci di calcolo, dalla RAL al netto annuo</caption>
+          <thead>
+            <tr>
+              <th scope="col">Voce</th>
+              <th scope="col">Importo</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-dettaglio"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="avvertenze" id="blocco-avvertenze" hidden aria-label="Avvertenze">
+      <h2>Avvertenze</h2>
+      <ul id="lista-avvertenze"></ul>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p>Modello semplificato: impiegato a tempo indeterminato, anno intero, nessun familiare a carico, nessun onere deducibile o detraibile, nessuna agevolazione. Non sostituisce una busta paga reale.</p>
+  </footer>
+
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
