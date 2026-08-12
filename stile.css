@@ -322,9 +322,14 @@ main {
    gareggia con loro, e una misura certa evita che il testo lo faccia crescere
    fino a sfondare la card. */
 .bicchiere {
-  flex: 0 0 168px;
+  flex: 0 0 184px;
   align-self: stretch;
-  padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+  /* Stesso padding verticale della griglia dei KPI: senza, il titolo partiva
+     dal bordo della card e restava 32px più in alto delle etichette accanto,
+     senza allinearsi a nulla. */
+  padding: 32px 0 32px 28px;
   border-left: 1px solid var(--border);
   text-align: center;
   overflow-wrap: break-word;
@@ -334,14 +339,22 @@ main {
   display: none;
 }
 
+/* Stessa forma delle etichette dei KPI: è un'intestazione di pannello, non una
+   didascalia. In peso normale e minuscolo si leggeva come un residuo. */
 .bicchiere-titolo {
-  margin: 0 0 10px;
-  color: var(--text-secondary);
+  margin: 0;
   font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
+/* Il titolo resta ancorato in alto, il gruppo disegno + percentuale galleggia
+   al centro dello spazio che avanza: le due `auto` se lo dividono. Evita il
+   vuoto in fondo al pannello quando la colonna dei KPI è più alta. */
 .bicchiere-disegno {
-  margin: 0;
+  margin: auto 0 0;
   color: var(--spritz);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
@@ -363,7 +376,7 @@ main {
 
 .bicchiere-etichetta {
   display: block;
-  margin: 0;
+  margin: 0 0 auto;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.3;
