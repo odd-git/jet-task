@@ -71,7 +71,7 @@ export default {
       }
     ],
     "incremento": {
-      "_nota": "Aumento di 65 euro previsto dall'art. 13 comma 1-bis del TUIR per reddito complessivo superiore a 25.000 e non superiore a 35.000 euro. Confermato vigente nel 2026.",
+      "_nota": "Aumento di 65 euro previsto dall'art. 13, comma 1, ultimo periodo, del TUIR (periodo inserito dalla L. 234/2021) per reddito complessivo superiore a 25.000 e non superiore a 35.000 euro. Confermato vigente nel 2026.",
       "importo": 65,
       "reddito_oltre": 25000,
       "reddito_fino_a": 35000

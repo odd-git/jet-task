@@ -2,7 +2,7 @@
 
 Proiezione della retribuzione netta annuale e mensile a partire dalla RAL, con il dettaglio di ogni voce trattenuta al lordo. Anno d'imposta **2026**.
 
-**Pagina live:** _(da pubblicare — inserire qui l'URL)_
+**Pagina live:** https://odd-git.github.io/jet-task/
 
 ---
 
@@ -70,7 +70,7 @@ Il punto che regge tutto: **trattamento integrativo e somma integrativa non ridu
 | 50.000 | Corrispondenza esatta su tutte le voci, netto annuo 32.568 € |
 | 30.000 | Scostamento di **65 €**, a favore di questo modello |
 
-Lo scostamento a 30.000 € è l'**incremento dell'art. 13 comma 1-bis TUIR**, dovuto per reddito complessivo fra 25.000 e 35.000 € e omesso dal riferimento esterno. Verificato vigente nel 2026 sul testo coordinato dell'articolo.
+Lo scostamento a 30.000 € è l'**incremento previsto dall'art. 13, comma 1, ultimo periodo, del TUIR**, dovuto per reddito complessivo fra 25.000 e 35.000 € e omesso dal riferimento esterno. Verificato vigente nel 2026 sul testo coordinato dell'articolo.
 
 Nota sulla qualità dei riferimenti pubblici: diversi aggregatori consultati contengono errori verificabili — alcuni pubblicano ancora il **35%** per il secondo scaglione 2026, superato dalla L. 199/2025. Sono utili come controprova riga per riga, non come verità di riferimento: l'ancoraggio resta la fonte normativa.
 
