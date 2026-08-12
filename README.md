@@ -94,3 +94,9 @@ Ogni parametro porta la propria fonte **dentro il file dati**, e la pagina la mo
 Il risultato è una **proiezione annuale**, non una busta paga. Le assunzioni, il loro impatto e i parametri non confermati su fonte primaria sono elencati in [`assunzioni.md`](assunzioni.md) — vale la pena leggerli prima di usare i numeri.
 
 In breve: caso standard senza familiari a carico né oneri deducibili; netto mensile come media, quindi la tredicesima nella realtà vale meno; addizionali calcolate per competenza sull'anno corrente; due soli comuni; fascia di RAL 9.000–16.500 € non riscontrata su fonte esterna.
+
+## Metodo di lavoro
+
+Ricerca delle fonti, modello di calcolo e implementazione sono stati svolti con l'assistenza di **Claude Code** (Anthropic); i commit ne riportano l'attribuzione con `Co-Authored-By`.
+
+Lo strumento non sostituisce la verifica: ogni parametro fiscale porta la propria fonte in [`dati/parametri-2026.js`](dati/parametri-2026.js), i punti rimasti senza conferma primaria sono dichiarati in [`assunzioni.md`](assunzioni.md), e la catena di calcolo è riproducibile con `node verifica.mjs`. Sono i tre posti da cui partire per contestare un numero.
