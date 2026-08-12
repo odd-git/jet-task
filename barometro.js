@@ -61,21 +61,6 @@ const GHIACCIO_FONDO = [
   { dalBasso: 1, inizio: [1, 2] },
 ];
 
-const BANDE = [
-  { almeno: 1.0, frase: 'Trabocca: le integrazioni superano il prelievo.' },
-  { almeno: 0.9, frase: 'Spritz pieno. Offri tu.' },
-  { almeno: 0.8, frase: 'Ci scappa ancora l’aperitivo.' },
-  { almeno: 0.72, frase: 'Mezzo pieno o mezzo vuoto, dipende dalla giornata.' },
-  { almeno: 0.66, frase: 'Il ghiaccio si è sciolto.' },
-  { almeno: 0.6, frase: 'Restano le olive.' },
-  { almeno: 0.0001, frase: 'Resta il bicchiere.' },
-  { almeno: -Infinity, frase: 'Restano i cubetti.' },
-];
-
-function frasePerQuota(quota) {
-  return BANDE.find((b) => quota >= b.almeno).frase;
-}
-
 /** Ogni riga esce larga esattamente COLONNE: il monospazio non perdona. */
 const riga = (testo) => testo.padEnd(COLONNE, ' ');
 
@@ -167,12 +152,12 @@ function disegnaBicchiere(quota, frame) {
 /**
  * Avvia (o riavvia) il bicchiere.
  *
- * @param {object} elementi  `{ contenitore, disegno, quota, testo }` (nodi DOM)
+ * @param {object} elementi  `{ contenitore, disegno, quota }` (nodi DOM)
  * @param {object} dati      `{ ral, nettoAnnuo }`
  * @returns {Function} funzione per fermare l'animazione
  */
 export function mostraBarometro(elementi, { ral, nettoAnnuo }) {
-  const { contenitore, disegno, quota: nodoQuota, testo } = elementi;
+  const { contenitore, disegno, quota: nodoQuota } = elementi;
 
   // Si usa netto ÷ RAL, non l'aliquota effettiva: così le integrazioni che si
   // sommano al netto entrano nel conto, ed è il motivo per cui il bicchiere
@@ -186,7 +171,6 @@ export function mostraBarometro(elementi, { ral, nettoAnnuo }) {
   // Solo il numero: l'etichetta che lo spiega è statica nel markup, così il
   // testo non può allargare il pannello oltre la sua misura.
   nodoQuota.textContent = `${percentuale}%`;
-  testo.textContent = frasePerQuota(quota);
   contenitore.hidden = false;
 
   // Meno movimento richiesto: il bicchiere resta fermo. Il dato sta nel

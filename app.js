@@ -47,7 +47,6 @@ const elementiBarometro = {
   contenitore: document.getElementById('barometro'),
   disegno: document.getElementById('bicchiere-disegno'),
   quota: document.getElementById('bicchiere-quota'),
-  testo: document.getElementById('bicchiere-frase'),
 };
 
 const bloccoAvvertenze = document.getElementById('blocco-avvertenze');
@@ -102,7 +101,7 @@ function formatPercentuale(frazione) {
 let mensilitaSelezionata = 13;
 let primaComparsaRisultato = true;
 // Il barometro va fermato prima di essere riavviato, altrimenti a ogni
-// calcolo resterebbe un timer orfano ad animare la faccina precedente.
+// calcolo resterebbe un timer orfano ad animare il bicchiere precedente.
 let fermaBarometro = () => {};
 
 // ---------------------------------------------------------------------------
